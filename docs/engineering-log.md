@@ -17,6 +17,12 @@ Big decisions still get an ADR; this log can point to it. A bug entry also says 
 
 ---
 
+### 2026-11-29 · bug · FND-1 guard hook
+The guard hook blocked `git push <branch> && gh pr create --base main` as "pushing to main".
+Cause: found from the block message; the regex `git push.*main` matched `main` anywhere later in the whole command.
+Fix: check each push part of the command alone, and only real targets (`main`, `HEAD:main`, `x:refs/heads/main`). Tested with 13 allowed and blocked commands.
+Lesson: a safety check should match the exact thing it guards, not text nearby; test both what it blocks and what it must allow.
+
 ### 2026-11-02 · pivot · gateway
 Moved from Spring Cloud Gateway to the Kubernetes Gateway API with Envoy Gateway (NGINX locally).
 Why: platform gateways are what most companies run; it builds on existing Kubernetes knowledge. See ADR 0008.
