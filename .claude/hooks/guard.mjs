@@ -37,32 +37,56 @@ function currentBranch() {
   }
 }
 
-// Each `git push ...` part of a command, cut at && || ; | or a new line,
-// so words in other parts (like `gh pr create --base main`) are not counted.
-function gitPushParts(command) {
+// The command split into parts at && || ; | or a new line. Each part is one command,
+// so git words inside other parts or inside text (a PR description) are not counted.
+function commandParts(command) {
   return command
     .split(/&&|\|\||[;|\n]/)
-    .map((part) => part.trim())
-    .filter((part) => /\bgit\s+push\b/i.test(part));
+    .map((part) => part.trim().replace(/^[({!]\s*/, "").replace(/^(\w+=\S*\s+)+/, ""))
+    .filter(Boolean);
+}
+
+// `bash -c "..."`, `powershell -Command "..."`, `cmd /c ...`: the inner command, to check it too.
+function wrappedCommand(part) {
+  const m = part.match(/^(?:(?:bash|sh|zsh|pwsh|powershell)(?:\.exe)?(?:\s+-\w+)*\s+-(?:c|Command)|cmd(?:\.exe)?\s+\/c)\s+(.+)$/is);
+  return m ? m[1].replace(/^(["'])([\s\S]*)\1$/, "$2") : null;
+}
+
+// For a part that runs git: the subcommand (push, reset...) and its arguments.
+// Skips git's own options first, like `git -C <path>` or `git -c key=value`.
+function gitCall(part) {
+  const tokens = part.split(/\s+/).map((t) => t.replace(/^["'`]+|["'`]+$/g, ""));
+  if (!/^git(\.exe)?$/i.test(tokens[0])) return null;
+  let i = 1;
+  while (i < tokens.length && tokens[i].startsWith("-")) i += /^-[Cc]$/.test(tokens[i]) ? 2 : 1;
+  return { sub: (tokens[i] ?? "").toLowerCase(), args: tokens.slice(i + 1) };
 }
 
 // A push target is main if an argument is `main` / `master`,
 // or a refspec that ends in it (`HEAD:main`, `x:refs/heads/main`).
-function pushesToMain(pushPart) {
-  const args = pushPart.split(/\s+/).slice(2);
+function pushesToMain(args) {
   return args.some((arg) => /^(\S*:)?(refs\/heads\/)?(main|master)$/i.test(arg.replace(/^\+/, "")));
+}
+
+function checkGit({ sub, args }) {
+  if (sub === "push") {
+    if (args.some((a) => a === "-f" || /^--force/i.test(a) || /^\+\S/.test(a))) return "force-push is not allowed";
+    if (pushesToMain(args)) return "pushing directly to main is not allowed; open a PR";
+    if (currentBranch() === "main") return "you are on main; create a branch and open a PR";
+  }
+  if (sub === "reset" && args.includes("--hard")) return "git reset --hard can destroy work";
+  if (sub === "clean" && args.some((a) => /^-\w*f/.test(a) || a === "--force")) return "git clean -f deletes untracked files";
+  return null;
 }
 
 function checkCommand(command) {
   if (mentionsSecrets(command)) return "it touches .env or secrets files";
 
-  for (const push of gitPushParts(command)) {
-    if (/\s(--force|-f|--force-with-lease)\b/i.test(push) || /\s\+\S/.test(push)) return "force-push is not allowed";
-    if (pushesToMain(push)) return "pushing directly to main is not allowed; open a PR";
-    if (currentBranch() === "main") return "you are on main; create a branch and open a PR";
+  for (const part of commandParts(command)) {
+    const inner = wrappedCommand(part);
+    const reason = inner ? checkCommand(inner) : gitCall(part) && checkGit(gitCall(part));
+    if (reason) return reason;
   }
-  if (/\bgit\s+reset\s+--hard\b/i.test(command)) return "git reset --hard can destroy work";
-  if (/\bgit\s+clean\s+-\w*f/i.test(command)) return "git clean -f deletes untracked files";
 
   if (/\brm\s+(-\w*r\w*f|-\w*f\w*r|-r\s+-f|-f\s+-r)\b/i.test(command)) return "rm -rf is not allowed";
   if (/\bRemove-Item\b.*-Recurse/i.test(command) && /-Force\b/i.test(command)) return "Remove-Item -Recurse -Force is not allowed";
