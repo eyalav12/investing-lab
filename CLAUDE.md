@@ -3,7 +3,7 @@
 A web app to practice investing with virtual money at real prices, learn the market, and see honestly how good you are (vs a passive S&P 500 "ghost").
 It is also a learning project: real backend work end to end, simulating a big-company workflow.
 
-**Status:** discovery and high-level design done. No code yet. Update this file when the walking skeleton exists.
+**Status:** discovery and high-level design done. Repo on GitHub with a protected `main`. No code yet. Update this file when the walking skeleton exists.
 
 ## Where things are
 
