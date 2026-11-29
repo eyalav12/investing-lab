@@ -1,0 +1,39 @@
+# Engineering Log
+
+Everything worth remembering that is too small for an ADR: decisions about design, code and SQL, pivots, trade-offs, difficulties, bugs and things learned. Written at the moment it happens (`/log`), newest first. After a month we forget these; in interviews they are the details that matter.
+
+**Types:** `decision` · `pivot` · `trade-off` · `difficulty` · `bug` · `learning`
+
+**Format:**
+
+```
+### YYYY-MM-DD · <type> · <ticket or area>
+What happened, in 1-3 lines.
+Why: the reason.
+Instead of / tried: the alternative (if any).
+```
+
+Big decisions still get an ADR; this log can point to it. A bug entry also says how the cause was found and the lesson.
+
+---
+
+### 2026-11-02 · pivot · gateway
+Moved from Spring Cloud Gateway to the Kubernetes Gateway API with Envoy Gateway (NGINX locally).
+Why: platform gateways are what most companies run; it builds on existing Kubernetes knowledge. See ADR 0008.
+Instead of: Spring Cloud Gateway, a Java service we would run ourselves.
+
+### 2026-11-02 · pivot · auth
+Moved from Keycloak to our own auth (Spring Security + JWT).
+Why: to write and understand the security fundamentals by hand; tokens keep it swappable to Keycloak later. See ADR 0007.
+
+### 2026-11-02 · pivot · MVP scope
+Limit and stop orders moved into the MVP (first proposed as "right after").
+Why: they are the core trading experience and a key backend problem (checking waiting orders on every price update).
+
+### 2026-11-02 · trade-off · orders
+Our users are simulated alone: they don't compete for the same real shares.
+Why: simple for the MVP. Cost: the same real shares can be "sold" to several users. Shared liquidity, a real concurrency problem, comes later as its own feature.
+
+### 2026-11-02 · decision · orders
+Partial fills from day 1: `orders` + `fills` tables, each fill its own transaction.
+Why: matches the real market, and changing from one row per order later would mean migrating data and rewriting every reader.
