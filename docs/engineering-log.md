@@ -17,6 +17,12 @@ Big decisions still get an ADR; this log can point to it. A bug entry also says 
 
 ---
 
+### 2026-11-29 · bug · FND-1 backlog to Issues
+A script turned the 57 MVP tickets into GitHub Issues on the board. It failed twice.
+Cause 1: the board's column is "In Progress", the script looked for "In progress". Fix: compare names without case.
+Cause 2: linking the board to the repo turned on GitHub's "auto-add" rule, so each new Issue was already on the board and adding it again failed. Fix: "make sure it is there" (add, or find it if it already exists), then set the column.
+Lesson: exact names matter; automation can collide with other automation. Write scripts that are safe to run again (idempotent).
+
 ### 2026-11-29 · bug · FND-1 guard hook
 The guard hook blocked `git push <branch> && gh pr create --base main` as "pushing to main".
 Cause: found from the block message; the regex `git push.*main` matched `main` anywhere later in the whole command.
