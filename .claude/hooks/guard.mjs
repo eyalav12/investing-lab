@@ -37,12 +37,28 @@ function currentBranch() {
   }
 }
 
+// Each `git push ...` part of a command, cut at && || ; | or a new line,
+// so words in other parts (like `gh pr create --base main`) are not counted.
+function gitPushParts(command) {
+  return command
+    .split(/&&|\|\||[;|\n]/)
+    .map((part) => part.trim())
+    .filter((part) => /\bgit\s+push\b/i.test(part));
+}
+
+// A push target is main if an argument is `main` / `master`,
+// or a refspec that ends in it (`HEAD:main`, `x:refs/heads/main`).
+function pushesToMain(pushPart) {
+  const args = pushPart.split(/\s+/).slice(2);
+  return args.some((arg) => /^(\S*:)?(refs\/heads\/)?(main|master)$/i.test(arg.replace(/^\+/, "")));
+}
+
 function checkCommand(command) {
   if (mentionsSecrets(command)) return "it touches .env or secrets files";
 
-  if (/\bgit\s+push\b/i.test(command)) {
-    if (/\s(--force|-f|--force-with-lease)\b/i.test(command)) return "force-push is not allowed";
-    if (/\bgit\s+push\b.*\b(main|master)\b/i.test(command)) return "pushing directly to main is not allowed; open a PR";
+  for (const push of gitPushParts(command)) {
+    if (/\s(--force|-f|--force-with-lease)\b/i.test(push) || /\s\+\S/.test(push)) return "force-push is not allowed";
+    if (pushesToMain(push)) return "pushing directly to main is not allowed; open a PR";
     if (currentBranch() === "main") return "you are on main; create a branch and open a PR";
   }
   if (/\bgit\s+reset\s+--hard\b/i.test(command)) return "git reset --hard can destroy work";
