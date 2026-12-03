@@ -40,7 +40,14 @@ It is also a learning project: real backend work end to end, simulating a big-co
 
 ## Commands
 
-To be added with the walking skeleton (build, test, run locally).
+Local environment: see README ("Run locally"). Project-specific notes:
+- Start: `docker compose up -d --wait`. Check the file with `docker compose config --quiet` (without `--quiet` it prints secrets).
+- Postgres dbs: `trading`, `marketdata`, `analytics` (one per service); `investing` = Eyal's SQL practice.
+- From the host: Postgres 5432, Redis 6379, Kafka 9092. Between containers: `postgres:5432`, `redis:6379`, `kafka:29092`.
+- `infra/postgres/init/` and `POSTGRES_*` run only on the first start with an empty volume. `docker compose down -v` deletes all data: ask first.
+- Git Bash: prefix `docker compose exec` with `MSYS_NO_PATHCONV=1` when the command has a path like `/opt/kafka/bin/...`.
+
+Build, test and run commands for the services: added with the walking skeleton (FND-4).
 
 ## Explaining things to Eyal
 

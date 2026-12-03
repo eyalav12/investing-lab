@@ -17,6 +17,12 @@ Big decisions still get an ADR; this log can point to it. A bug entry also says 
 
 ---
 
+### 2026-12-03 · bug · FND-3 Postgres user missing
+`psql -U app` failed with `role "app" does not exist`, though `.env` had `POSTGRES_USER=app` and the container showed `user=[app]`.
+Cause: found in `docker compose logs postgres`: "Database directory appears to contain a database; Skipping initialization". The Postgres image uses `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` only on the first start, with an empty volume. `.env` changed after that first start, so the new user was never created.
+Fix: `docker compose down -v` (removes the volume too; plain `down` keeps it), then `up` again. Fine here because the database was still empty.
+Lesson: changing those variables later does nothing; on a database with data, create the user with SQL instead. Also, the health check stayed "healthy" the whole time: `pg_isready` checks that the server answers, not that the user exists.
+
 ### 2026-11-29 · bug · FND-1 backlog to Issues
 A script turned the 57 MVP tickets into GitHub Issues on the board. It failed twice.
 Cause 1: the board's column is "In Progress", the script looked for "In progress". Fix: compare names without case.
