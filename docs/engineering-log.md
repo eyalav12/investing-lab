@@ -17,6 +17,21 @@ Big decisions still get an ADR; this log can point to it. A bug entry also says 
 
 ---
 
+### 2026-12-06 · learning · FND-4 health groups in Spring Boot 4
+Liveness and readiness (`/actuator/health/liveness`, `/readiness`) are on by default in Spring Boot 4; no config needed. By default neither one checks the database. We added `db` to readiness only: `management.endpoint.health.group.readiness.include: readinessState,db`.
+Why: if Postgres is down, the app should stop getting traffic (readiness DOWN) but not be restarted (liveness UP). A restart does not fix Postgres, and with `db` in liveness one DB outage would restart every service at once.
+Tried: with Postgres stopped, `/health` went DOWN (HTTP 503) while liveness stayed UP. After `docker compose start postgres` everything came back UP by itself, no app restart.
+
+---
+
+### 2026-12-06 · learning · FND-4 one Maven wrapper, executable bit
+Multi-module build: one `mvnw` at the repo root for all Java services, each service keeps its own `pom.xml`. git on Windows saved `mvnw` as `100644` (not executable), so Linux CI would fail with `Permission denied`.
+Fix: `git update-index --chmod=+x mvnw` (now `100755`). Check with `git ls-files -s mvnw`.
+Why one wrapper: it only pins the Maven version; one copy means one version for everyone, and `./mvnw verify` at the root builds all services (`-pl services/trading` for one).
+Instead of: a wrapper per service (normal in a polyrepo, but the copies drift apart).
+
+---
+
 ### 2026-12-03 · bug · FND-3 Postgres user missing
 `psql -U app` failed with `role "app" does not exist`, though `.env` had `POSTGRES_USER=app` and the container showed `user=[app]`.
 Cause: found in `docker compose logs postgres`: "Database directory appears to contain a database; Skipping initialization". The Postgres image uses `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` only on the first start, with an empty volume. `.env` changed after that first start, so the new user was never created.
