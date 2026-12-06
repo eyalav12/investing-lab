@@ -10,6 +10,8 @@ CLAUDE.local.md
 # Build output
 target/
 build/
+.mvn/wrapper/maven-wrapper.jar
+services/*/HELP.md
 __pycache__/
 .venv/
 node_modules/

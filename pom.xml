@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Spring Boot's parent gives every module the same library versions and plugin settings. -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- look it up in the Maven repository, not on disk -->
+	</parent>
+
+	<!-- This project: the parent of all Java services. Modules inherit groupId and version. -->
+	<groupId>com.investinglab</groupId>
+	<artifactId>investing-lab</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging> <!-- a parent builds no jar of its own -->
+	<name>investing-lab</name>
+
+	<!-- Every module listed here is built by one `./mvnw verify` from the repo root. -->
+	<modules>
+		<module>services/trading</module>
+		<module>services/market-data</module>
+		<module>services/realtime</module>
+	</modules>
+
+	<!-- Settings shared by all modules. -->
+	<properties>
+		<java.version>25</java.version>
+	</properties>
+
+</project>

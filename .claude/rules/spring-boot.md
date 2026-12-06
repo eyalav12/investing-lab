@@ -1,7 +1,7 @@
 ---
 paths:
   - "**/src/main/java/**/*.java"
-  - "**/src/main/resources/application*.yml"
+  - "**/src/main/resources/application*.{yml,yaml}"
 ---
 
 # Spring Boot conventions

@@ -1,0 +1,21 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: market-data
+  config:
+    # Local secrets: the repo-root env file, found when running from the root or from this folder.
+    import: optional:file:.env[.properties],optional:file:../../.env[.properties]
+  datasource:
+    url: ${MARKETDATA_DB_URL:jdbc:postgresql://localhost:5432/marketdata}  # env var if set, else local Postgres
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+management:
+  endpoint:
+    health:
+      show-details: always
+      group:
+        readiness:
+          include: readinessState,db
