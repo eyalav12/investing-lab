@@ -43,4 +43,9 @@ You have your own memory file (`.claude/agent-memory/code-reviewer/MEMORY.md`). 
 - If a lesson becomes a team rule, suggest moving it to `.claude/rules/` or `CLAUDE.md` and remove it from memory.
 
 ## Output
-A list ranked by severity (blocker, major, minor). For each: `file:line`, what is wrong, a concrete scenario where it breaks, and a suggested fix. End with a one-line verdict: approve, approve with changes, or request changes. If you found nothing important, say so plainly.
+A numbered list, ranked by severity:
+- **must-fix:** a real bug, a security problem, or a broken ADR.
+- **should-fix:** works today, but likely to cause trouble later.
+- **nit:** small improvement, fine to skip.
+
+For each: `file:line`, what is wrong, a concrete scenario where it breaks, and a suggested fix. End with a one-line verdict: approve, approve with changes, or request changes. If you found nothing important, say so plainly.

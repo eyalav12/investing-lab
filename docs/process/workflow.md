@@ -5,8 +5,8 @@ How a change goes from an idea to production, like at a strong company. Claude C
 ## The loop
 
 ```
-ticket → design (if big) → branch → plan → code + tests → local checks → commit
-  → push → PR → CI → review → merge → staging (auto) → prod (approval) → monitor → document
+ticket → design (if big) → branch → plan → code + tests → local checks → agent review → commit
+  → push → PR → CI → human review → merge → staging (auto) → prod (approval) → monitor → document
 ```
 
 ## 1. Ticket
@@ -30,21 +30,24 @@ ticket → design (if big) → branch → plan → code + tests → local checks
 ## 5. Local checks (before push)
 - Formatter, linter, secret scan, tests of the changed modules, coverage of changed lines.
 - Run by git hooks and Claude Code hooks (once set up).
+- Then the `code-reviewer` agent reads the change, before the commit. Eyal decides on each finding: fix, skip with a reason, or new ticket.
+- Docs-only changes (Markdown) skip the tests and the agent review.
 
 ## 6. Commit and push
 - Conventional Commits: `feat(orders): fill market orders at the ask`. Body says why. Reference the ticket.
-- `/open-pr` does steps 5-7 (our skill; it was called `/ship` until 2026-11-25, when Claude Code made `/ship` a built-in command).
+- `/open-pr` does steps 5-7 and never merges (our skill; it was called `/ship` until 2026-11-25, when Claude Code made `/ship` a built-in command).
+- Each part also runs alone: `./mvnw verify` for the tests, or ask Claude to run `code-reviewer`.
 
 ## 7. Pull request
 - One ticket per PR; small enough to review in under 30 minutes.
-- Description: what and why, ticket link, how it was tested, ADRs followed or changed, risks, screenshots for UI.
+- Description: what and why, ticket link, how it was tested, review findings and decisions, ADRs followed or changed, risks, screenshots for UI.
 
 ## 8. CI (on every push to the PR)
 - Build, all unit and integration tests, lint, coverage of new code, security scans.
 - Red CI = no review yet. Fix first.
 
 ## 9. Review
-- First the `code-reviewer` agent (and `/security-review` for money, auth or input handling), then a human review.
+- The `code-reviewer` agent already ran before the commit (step 5). Money, auth or input handling also needs `/security-review`. Then a human review.
 - Eyal reviews Claude's PRs; Claude reviews Eyal's. Every comment is answered: fixed, or explained.
 
 ## 10. Merge
