@@ -11,6 +11,8 @@ spring:
     url: ${TRADING_DB_URL:jdbc:postgresql://localhost:5432/trading}  # env var if set, else local Postgres
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}  # env var if set, else local Kafka
 
 management:
   endpoint:
