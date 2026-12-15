@@ -17,6 +17,31 @@ Big decisions still get an ADR; this log can point to it. A bug entry also says 
 
 ---
 
+### 2026-12-15 · decision · FND-4 Kafka health: in /health, not in the probes
+Trading got a custom `KafkaHealthIndicator` (`describeCluster`, 3s timeout). It shows as `kafka` in `/actuator/health`, but it is not in readiness or liveness.
+Why: orders keep working when Kafka is down, because events wait in the outbox table (ADR 0006). Kafka in readiness would cut users off for nothing; in liveness, Kubernetes would restart trading again and again without fixing Kafka. In `/health` it is still visible to people and monitoring.
+Tried: Kafka stopped → `/health` 503 with `kafka` DOWN after 3s, readiness and liveness 200. Kafka started → UP again, no restart.
+Known costs (reviewer findings, skipped on purpose): the root `/health` returns 503 during a Kafka outage, so anything automatic (Docker healthcheck, load balancer, uptime check) must use `/readiness`, never the root. A new Kafka `Admin` per check logs its config and retry warnings; fine while nobody polls `/health`, revisit when monitoring is added (one shared `Admin` instead).
+Instead of: a "DEGRADED" status that returns 200 (more config, not needed yet).
+
+---
+
+### 2026-12-06 · decision · FND-4 local secrets and URLs in Spring config
+Each service reads the repo-root env file as properties: `spring.config.import: optional:file:.env[.properties],optional:file:../../.env[.properties]`, so it works when started from the root or from the service folder. URLs use `${VAR:default}`, e.g. `${TRADING_DB_URL:jdbc:postgresql://localhost:5432/trading}`.
+Why: one place for local secrets (the same file docker compose uses), nothing secret in the repo. `optional:` means no error when the file is missing (CI, Kubernetes); there the real environment variables win.
+Instead of: copying passwords into `application.yaml`, or a separate env file per service.
+
+---
+
+### 2026-12-06 · bug · FND-4 trading did not start
+First error: `Failed to configure a DataSource: 'url' attribute is not specified`. Then, after adding the config, it still failed.
+Cause 1: adding the Postgres driver turns on Spring's DataSource auto-configuration, which needs a URL; there was none. Found from the error message itself.
+Cause 2: the config was written in YAML but the file was `application.properties`. Spring picks the parser by the file extension, so the YAML was read as broken properties.
+Fix: datasource URL, user and password in the config, and the file renamed to `application.yaml`.
+Lesson: the file extension decides the format; a dependency can switch on behavior that needs config (fail fast at startup is a feature).
+
+---
+
 ### 2026-12-06 · learning · FND-4 health groups in Spring Boot 4
 Liveness and readiness (`/actuator/health/liveness`, `/readiness`) are on by default in Spring Boot 4; no config needed. By default neither one checks the database. We added `db` to readiness only: `management.endpoint.health.group.readiness.include: readinessState,db`.
 Why: if Postgres is down, the app should stop getting traffic (readiness DOWN) but not be restarted (liveness UP). A restart does not fix Postgres, and with `db` in liveness one DB outage would restart every service at once.
