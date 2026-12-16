@@ -11,4 +11,4 @@
 - Health indicators that open network clients per call (Kafka Admin): check log noise, close() blocking, and what /actuator/health root status does when the dependency is down. (2026-12-15)
 
 ## Tests
-- Until FND-5, contextLoads tests need local Postgres; Testcontainers planned in FND-5. (2026-12-15)
+- Service tests bring their own Postgres (Testcontainers + @ServiceConnection, same image as docker-compose.yaml). To check independence from local config, copy poms + src to a scratch dir and run there with DB/Kafka URLs pointing at dead ports. (2026-12-16)
