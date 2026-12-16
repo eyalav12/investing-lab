@@ -1,0 +1,30 @@
+# Builds and tests every PR, and main after each merge. The check is called "verify"; main's ruleset will require it (ADR 0011).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The job only needs to read our code.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest # has Docker, which Testcontainers needs
+    timeout-minutes: 15
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven # keep downloaded libraries between runs
+
+      - name: Build and test all services
+        run: ./mvnw -B verify # -B: no progress bars in the log
