@@ -12,3 +12,4 @@
 
 ## Tests
 - Service tests bring their own Postgres (Testcontainers + @ServiceConnection, same image as docker-compose.yaml). To check independence from local config, copy poms + src to a scratch dir and run there with DB/Kafka URLs pointing at dead ports. (2026-12-16)
+- No pom declares the failsafe plugin, so `verify` runs only surefire names (*Test, *Tests, ...). A class named `*IT` would silently never run, and CI would stay green. (2026-12-16)
