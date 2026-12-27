@@ -17,6 +17,34 @@ Big decisions still get an ADR; this log can point to it. A bug entry also says 
 
 ---
 
+### 2026-12-27 · decision · FND-5 CI: one required check, `verify`
+`.github/workflows/ci.yml` runs one job, `verify` (`./mvnw -B verify`: build and all tests, Testcontainers uses the runner's Docker). It runs on every PR and on `main` after each merge. The `protect-main` ruleset requires `verify` from GitHub Actions, "up to date" off.
+Why: a red PR can't be merged, and the run on `main` proves main is still green. One job is enough while the full build takes about 1 minute.
+Difficulty: the ruleset page didn't list "GitHub Actions" as a source, so Claude added the rule with the API (`required_status_checks`, `integration_id: 15368` = GitHub Actions).
+Skipped (reviewer nits): a concurrency group to cancel old runs, and pinning actions to a commit SHA.
+
+---
+
+### 2026-12-16 · learning · FND-5 surefire only runs `*Test` / `*Tests`
+Maven's test runner (surefire) only picks classes named `*Test`, `*Tests` or `Test*`. A class named `*IT` compiles but never runs, and the build stays green.
+Why it matters: a test that silently doesn't run is worse than no test. We have no failsafe plugin; decide the naming (or add failsafe) in FND-7.
+
+---
+
+### 2026-12-16 · bug · FND-5 `NoClassDefFoundError: DockerImageName` in tests
+Tests failed with `NoClassDefFoundError` even though the dependency was in the pom.
+Found: the `.class` file in `target/` held "Unresolved compilation problems", so it was compiled by the editor's Eclipse-based Java tool (e.g. VS Code), not by Maven, before the dependency existed.
+Fix: `./mvnw clean verify`. Lesson: when an error makes no sense after a pom change, `clean` first.
+
+---
+
+### 2026-12-16 · decision · FND-5 health tests that run anywhere
+Replaced the empty `contextLoads` tests with health tests: trading and market-data start a real Postgres with Testcontainers (`@ServiceConnection`, the same TimescaleDB image as docker compose) and check liveness and readiness (`db` UP). Trading points Kafka at a dead address (`localhost:1`) and checks readiness stays UP with no `kafka` in it. A unit test checks `KafkaHealthIndicator` returns DOWN with a `@Timeout(10)`.
+Why: the tests need nothing running locally (no docker compose, no env file), so they work the same on any machine and in CI. Checked by breaking things on purpose: removing `db` from readiness, or adding `kafka`, made the tests fail.
+Skipped: a Kafka UP test. Add it with the first feature that needs a Kafka container.
+
+---
+
 ### 2026-12-15 · decision · FND-4 Kafka health: in /health, not in the probes
 Trading got a custom `KafkaHealthIndicator` (`describeCluster`, 3s timeout). It shows as `kafka` in `/actuator/health`, but it is not in readiness or liveness.
 Why: orders keep working when Kafka is down, because events wait in the outbox table (ADR 0006). Kafka in readiness would cut users off for nothing; in liveness, Kubernetes would restart trading again and again without fixing Kafka. In `/health` it is still visible to people and monitoring.
