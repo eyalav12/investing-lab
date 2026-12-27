@@ -52,3 +52,5 @@ Build, test and run commands for the services: added with the walking skeleton (
 ## Explaining things to Eyal
 
 Simple English, short answers, concrete examples. Explain new terms from zero.
+- Label each new concept with a depth: **Master** (Eyal writes it himself), **Understand** (uses it and can explain it), **Recognize** (knows the name and when it's needed).
+- When Eyal sends several questions, give each answer a priority: stay on this / one example is enough / basic idea is enough / will come with practice.
