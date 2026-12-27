@@ -1,0 +1,25 @@
+# Editor settings for every file type (ADR 0015). IntelliJ reads this file by itself.
+# Java layout is also enforced by Spotless; this file covers the other file types too.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json}]
+indent_size = 2
+
+# Our pom.xml files already use tabs.
+[*.xml]
+indent_style = tab
+
+# In Markdown, two spaces at the end of a line are a line break.
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cmd]
+end_of_line = crlf

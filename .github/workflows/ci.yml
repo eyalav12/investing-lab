@@ -27,4 +27,5 @@ jobs:
           cache: maven # keep downloaded libraries between runs
 
       - name: Build and test all services
-        run: ./mvnw -B verify # -B: no progress bars in the log
+        # -B: no progress bars in the log. apply.skip: CI only checks the format, it never changes code (ADR 0015).
+        run: ./mvnw -B verify -Dspotless.apply.skip=true
