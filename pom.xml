@@ -28,6 +28,45 @@
 	<!-- Settings shared by all modules. -->
 	<properties>
 		<java.version>25</java.version>
+		<spotless.version>3.12.0</spotless.version>
+		<palantir-java-format.version>2.103.0</palantir-java-format.version>
 	</properties>
+
+	<build>
+		<plugins>
+			<!-- Code format (ADR 0015). Every module gets it.
+			     Local build: `apply` formats the code before compile, so nobody runs it by hand.
+			     CI: runs with -Dspotless.apply.skip=true, so `check` only reports; a badly formatted file makes `verify` red. -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>${spotless.version}</version>
+				<configuration>
+					<java>
+						<palantirJavaFormat>
+							<version>${palantir-java-format.version}</version>
+						</palantirJavaFormat>
+						<removeUnusedImports/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<id>format</id>
+						<phase>process-sources</phase>
+						<goals>
+							<goal>apply</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>check-format</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
 
 </project>

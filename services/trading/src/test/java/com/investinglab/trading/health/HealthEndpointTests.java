@@ -19,38 +19,42 @@ import org.testcontainers.utility.DockerImageName;
 @Testcontainers
 class HealthEndpointTests {
 
-	// Same image as docker-compose.yaml, so tests and local runs use the same Postgres.
-	private static final DockerImageName POSTGRES_IMAGE = DockerImageName.parse("timescale/timescaledb:2.32.2-pg18")
-			.asCompatibleSubstituteFor("postgres");
+    // Same image as docker-compose.yaml, so tests and local runs use the same Postgres.
+    private static final DockerImageName POSTGRES_IMAGE =
+            DockerImageName.parse("timescale/timescaledb:2.32.2-pg18").asCompatibleSubstituteFor("postgres");
 
-	@Container
-	@ServiceConnection
-	static final PostgreSQLContainer postgres = new PostgreSQLContainer(POSTGRES_IMAGE);
+    @Container
+    @ServiceConnection
+    static final PostgreSQLContainer postgres = new PostgreSQLContainer(POSTGRES_IMAGE);
 
-	@Autowired
-	private MockMvcTester mvc;
+    @Autowired
+    private MockMvcTester mvc;
 
-	@Test
-	void livenessIsUp() {
-		assertThat(mvc.get().uri("/actuator/health/liveness"))
-				.hasStatusOk()
-				.bodyJson().extractingPath("$.status").isEqualTo("UP");
-	}
+    @Test
+    void livenessIsUp() {
+        assertThat(mvc.get().uri("/actuator/health/liveness"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.status")
+                .isEqualTo("UP");
+    }
 
-	@Test
-	void readinessIsUpWhenDatabaseIsReachable() {
-		var response = assertThat(mvc.get().uri("/actuator/health/readiness")).hasStatusOk().bodyJson();
+    @Test
+    void readinessIsUpWhenDatabaseIsReachable() {
+        var response = assertThat(mvc.get().uri("/actuator/health/readiness"))
+                .hasStatusOk()
+                .bodyJson();
 
-		response.extractingPath("$.status").isEqualTo("UP");
-		response.extractingPath("$.components.db.status").isEqualTo("UP");
-	}
+        response.extractingPath("$.status").isEqualTo("UP");
+        response.extractingPath("$.components.db.status").isEqualTo("UP");
+    }
 
-	// ADR 0006: orders still work without Kafka (events wait in the outbox), so it must not be part of readiness.
-	@Test
-	void readinessStaysUpWhenKafkaIsDown() {
-		assertThat(mvc.get().uri("/actuator/health/readiness"))
-				.hasStatusOk()
-				.bodyJson().doesNotHavePath("$.components.kafka");
-	}
-
+    // ADR 0006: orders still work without Kafka (events wait in the outbox), so it must not be part of readiness.
+    @Test
+    void readinessStaysUpWhenKafkaIsDown() {
+        assertThat(mvc.get().uri("/actuator/health/readiness"))
+                .hasStatusOk()
+                .bodyJson()
+                .doesNotHavePath("$.components.kafka");
+    }
 }

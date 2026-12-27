@@ -13,21 +13,24 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 @AutoConfigureMockMvc
 class HealthEndpointTests {
 
-	@Autowired
-	private MockMvcTester mvc;
+    @Autowired
+    private MockMvcTester mvc;
 
-	@Test
-	void livenessIsUp() {
-		assertThat(mvc.get().uri("/actuator/health/liveness"))
-				.hasStatusOk()
-				.bodyJson().extractingPath("$.status").isEqualTo("UP");
-	}
+    @Test
+    void livenessIsUp() {
+        assertThat(mvc.get().uri("/actuator/health/liveness"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.status")
+                .isEqualTo("UP");
+    }
 
-	@Test
-	void readinessIsUp() {
-		assertThat(mvc.get().uri("/actuator/health/readiness"))
-				.hasStatusOk()
-				.bodyJson().extractingPath("$.status").isEqualTo("UP");
-	}
-
+    @Test
+    void readinessIsUp() {
+        assertThat(mvc.get().uri("/actuator/health/readiness"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.status")
+                .isEqualTo("UP");
+    }
 }

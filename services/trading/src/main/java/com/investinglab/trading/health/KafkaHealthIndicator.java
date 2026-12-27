@@ -2,7 +2,6 @@ package com.investinglab.trading.health;
 
 import java.util.Collection;
 import java.util.concurrent.TimeUnit;
-
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.DescribeClusterOptions;
 import org.apache.kafka.clients.admin.DescribeClusterResult;
@@ -39,9 +38,7 @@ public class KafkaHealthIndicator extends AbstractHealthIndicator {
             String clusterId = cluster.clusterId().get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
             Collection<Node> nodes = cluster.nodes().get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
 
-            builder.up()
-                    .withDetail("clusterId", clusterId)
-                    .withDetail("nodes", nodes.size());
+            builder.up().withDetail("clusterId", clusterId).withDetail("nodes", nodes.size());
         }
     }
 }

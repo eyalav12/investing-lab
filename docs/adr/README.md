@@ -46,3 +46,4 @@ What we gave up or what gets harder because of this choice.
 | [0012](0012-code-and-repository-conventions.md) | Monorepo, Flyway, plain SQL for money, module boundaries | Accepted |
 | [0013](0013-read-heavy-design-and-cqrs.md) | Read-heavy design: partial CQRS, read replicas later | Accepted |
 | [0014](0014-user-chooses-starting-amount.md) | The user chooses the starting amount; monthly deposits later | Accepted |
+| [0015](0015-code-formatting-and-linting.md) | Spotless + palantir format checked in CI; Error Prone later | Accepted |

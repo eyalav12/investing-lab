@@ -1,2 +1,4 @@
+# Store and check out text files with LF line endings (matches .editorconfig, ADR 0015).
+* text=auto eol=lf
 /mvnw text eol=lf
 *.cmd text eol=crlf
