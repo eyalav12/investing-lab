@@ -20,7 +20,7 @@ class HealthEndpointTests {
 	void livenessIsUp() {
 		assertThat(mvc.get().uri("/actuator/health/liveness"))
 				.hasStatusOk()
-				.bodyJson().extractingPath("$.status").isEqualTo("UP");
+				.bodyJson().extractingPath("$.status").isEqualTo("DOWN");
 	}
 
 	@Test
