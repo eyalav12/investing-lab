@@ -37,7 +37,12 @@ docs/product/
 docs/design/system-design-coverage.md
 docs/process/daily-routine.md
 docs/process/db-learning-roadmap.md
+docs/process/java-learning-roadmap.md
+docs/process/python-learning-roadmap.md
 docs/process/claude-code-playbook.md
 
 # Claude Code runtime files
 .claude/scheduled_tasks.lock
+
+# My fundamentals practice (the /learn skill)
+learning/
