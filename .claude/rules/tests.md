@@ -6,6 +6,8 @@ paths:
 
 # Tests
 
+Which test types a change needs, and when each type starts: `docs/design/testing-strategy.md`.
+
 - Test names describe behavior: `rejectsOrderWhenCashIsInsufficient`, not `test1`.
 - Structure: given / when / then.
 - Integration tests use real dependencies through Testcontainers (Postgres, Kafka, Redis), not mocks of them.
