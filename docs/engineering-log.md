@@ -17,6 +17,20 @@ Big decisions still get an ADR; this log can point to it. A bug entry also says 
 
 ---
 
+### 2026-12-28 · decision · FND-7 "code without tests" check in a git hook, not a Claude Code hook
+The check "code in `src/main/` changed but nothing in `src/test/`" goes into a git commit hook, together with the secret scan. The coverage gate (JaCoCo, 80% of the lines a PR changed) runs in CI. Both start with the first feature ticket.
+Why: a Claude Code hook only runs while Claude works, so it misses code I write in IntelliJ. A git hook catches everyone, Claude included, and a file-name check takes milliseconds. The CI gate is the real measurement, because hooks can be skipped.
+Instead of: a Claude Code hook before Claude finishes a task (the playbook's first plan).
+
+---
+
+### 2026-12-27 · decision · FND-5 format in CI, done (ADR 0015)
+FND-5 is done (#76). Spotless + palantir: the local `./mvnw verify` formats the code (`apply`), and CI runs it with `-Dspotless.apply.skip=true`, so it only checks. Before that, a throwaway PR (#75) broke one test on purpose: `verify` went red and GitHub showed the merge as blocked.
+Why: CI should judge code, not write it, and nobody has to remember a format command. The red PR proved the required check really blocks a merge.
+Instead of: a git pre-commit hook for formatting (ADR 0011's plan; a hook only runs if each person installs it), Checkstyle, or Error Prone now (later, with the domain code).
+
+---
+
 ### 2026-12-27 · decision · FND-5 CI: one required check, `verify`
 `.github/workflows/ci.yml` runs one job, `verify` (`./mvnw -B verify`: build and all tests, Testcontainers uses the runner's Docker). It runs on every PR and on `main` after each merge. The `protect-main` ruleset requires `verify` from GitHub Actions, "up to date" off.
 Why: a red PR can't be merged, and the run on `main` proves main is still green. One job is enough while the full build takes about 1 minute.

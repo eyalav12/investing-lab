@@ -14,6 +14,7 @@ It is also a learning project: real backend work end to end, simulating a big-co
 | Architecture, scale targets | `docs/design/high-level-architecture.md`, `docs/design/non-functional-requirements.md` |
 | AI features: practices (evals, guardrails, limits) | `docs/design/ai-systems-practices.md` |
 | System design concepts: where each one is practiced (check before a ticket) | `docs/design/system-design-coverage.md` |
+| Testing strategy: test types, tools, when each starts, gates (check at the plan step) | `docs/design/testing-strategy.md` |
 | Backlog (epics, tickets) | `docs/product/mvp-backlog.md` |
 | Workflow: ticket → PR → CI → deploy | `docs/process/workflow.md` |
 | How we work with Claude Code | `docs/process/claude-code-playbook.md` |
